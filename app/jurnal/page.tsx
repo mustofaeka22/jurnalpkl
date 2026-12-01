@@ -70,9 +70,9 @@ function getStatusBadge(status: StatusJurnal) {
 function JurnalSkeleton() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-8 space-y-6 animate-pulse">
-      <div className="h-44 rounded-xl border border-slate-200 bg-white p-6" />
-      <div className="h-32 rounded-xl border border-slate-200 bg-white p-6" />
-      <div className="h-32 rounded-xl border border-slate-200 bg-white p-6" />
+      <div className="h-52 rounded-xl border border-slate-200 bg-white p-6" />
+      <div className="h-36 rounded-xl border border-slate-200 bg-white p-6" />
+      <div className="h-36 rounded-xl border border-slate-200 bg-white p-6" />
     </div>
   );
 }
@@ -131,19 +131,26 @@ async function JurnalWorkspaceContent() {
 
   const totalJam = jurnalList.reduce((acc, item) => acc + Number(item.durasi_jam || 0), 0);
   const totalJurnal = jurnalList.length;
+  const totalDiajukan = jurnalList.filter((item) => item.status === 'diajukan').length;
   const totalDisetujui = jurnalList.filter((item) => item.status === 'disetujui').length;
   const totalRevisi = jurnalList.filter((item) => item.status === 'revisi').length;
+  const rataRataJam = totalJurnal > 0 ? (totalJam / totalJurnal).toFixed(1) : '0.0';
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-8 space-y-8">
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold text-blue-600">Profil Peserta PKL</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-semibold text-blue-600">Profil Peserta PKL</p>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                ID Peserta: {siswa.id}
+              </span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               {siswa.nama}
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="text-sm text-slate-600">
               {siswa.kelas} &bull; Tempat PKL: <strong>{siswa.tempat_pkl}</strong> &bull; Pembimbing:{' '}
               <strong>{siswa.pembimbing}</strong>
             </p>
@@ -168,65 +175,104 @@ async function JurnalWorkspaceContent() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-2">
             <p className="text-xs font-medium text-slate-500">Total Jam PKL</p>
-            <p className="mt-1.5 text-2xl font-bold text-slate-900">{totalJam} jam</p>
+            <div>
+              <p className="text-2xl font-bold text-slate-900">{totalJam} jam</p>
+              <p className="mt-1 text-[11px] text-slate-500">Rata-rata {rataRataJam} jam / jurnal</p>
+            </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-2">
             <p className="text-xs font-medium text-slate-500">Total Jurnal</p>
-            <p className="mt-1.5 text-2xl font-bold text-slate-900">{totalJurnal}</p>
+            <div>
+              <p className="text-2xl font-bold text-slate-900">{totalJurnal}</p>
+              <p className="mt-1 text-[11px] text-slate-500">{totalDiajukan} menunggu verifikasi</p>
+            </div>
           </div>
-          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4">
+
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 flex flex-col justify-between gap-2">
             <p className="text-xs font-medium text-emerald-700">Disetujui</p>
-            <p className="mt-1.5 text-2xl font-bold text-emerald-700">{totalDisetujui}</p>
+            <div>
+              <p className="text-2xl font-bold text-emerald-700">{totalDisetujui}</p>
+              <p className="mt-1 text-[11px] text-emerald-700/80">Terkunci &amp; sah tercatat</p>
+            </div>
           </div>
-          <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4">
+
+          <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 flex flex-col justify-between gap-2">
             <p className="text-xs font-medium text-amber-800">Perlu Revisi</p>
-            <p className="mt-1.5 text-2xl font-bold text-amber-700">{totalRevisi}</p>
+            <div>
+              <p className="text-2xl font-bold text-amber-700">{totalRevisi}</p>
+              <p className="mt-1 text-[11px] text-amber-800/80">Dapat diperbarui pembimbing/peserta</p>
+            </div>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+          <span>
+            Aturan pencatatan: <strong>maksimal 1 jurnal per hari</strong> &bull; Jurnal berstatus{' '}
+            <strong>Disetujui</strong> dikunci otomatis.
+          </span>
+          <span className="font-medium text-slate-700">
+            Menampilkan {totalJurnal} catatan terbaru
+          </span>
         </div>
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-base font-bold text-slate-900">Riwayat Jurnal Harian</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Riwayat Jurnal Harian</h2>
+            <p className="text-xs text-slate-500">
+              Urutan dari tanggal terbaru ke terlama beserta status pemeriksaan pembimbing.
+            </p>
+          </div>
           <Link
             href="/"
-            className="text-xs font-medium text-slate-500 hover:text-slate-900 transition"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
           >
-            &larr; Beranda
+            &larr; Kembali ke Beranda
           </Link>
         </div>
 
         {jurnalList.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-2xs">
-            <p className="text-sm font-medium text-slate-700">Belum ada jurnal harian tercatat.</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Klik tombol <strong>+ Tambah Jurnal</strong> untuk mulai mencatat aktivitas PKL.
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-2xs space-y-2">
+            <p className="text-sm font-semibold text-slate-800">Belum ada jurnal harian tercatat.</p>
+            <p className="text-xs text-slate-500">
+              Klik tombol <strong>+ Tambah Jurnal</strong> di bagian atas untuk mulai mencatat aktivitas PKL.
             </p>
           </div>
         ) : (
           <div className="space-y-3">
-            {jurnalList.map((item) => {
+            {jurnalList.map((item, index) => {
               const isLocked = item.status === 'disetujui';
+              const nomorUrut = totalJurnal - index;
+
               return (
                 <article
                   key={item.id}
                   className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                        #{nomorUrut}
+                      </span>
                       <span className="font-bold text-slate-900">{item.tanggal}</span>
                       <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
                         {item.kompetensi}
                       </span>
-                      <span className="text-xs text-slate-500">{item.durasi_jam} jam</span>
+                      <span className="rounded-md bg-blue-50/70 px-2 py-0.5 text-xs font-medium text-blue-700">
+                        {item.durasi_jam} jam
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
                       {getStatusBadge(item.status)}
                       {isLocked ? (
-                        <span className="text-xs text-slate-400">Terkunci (disetujui)</span>
+                        <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-400">
+                          Terkunci (disetujui)
+                        </span>
                       ) : (
                         <Link
                           href={`/jurnal/${item.id}/ubah`}
@@ -238,7 +284,23 @@ async function JurnalWorkspaceContent() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-slate-700 leading-relaxed">{item.kegiatan}</p>
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      Uraian Kegiatan
+                    </p>
+                    <p className="text-sm text-slate-700 leading-relaxed">{item.kegiatan}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+                    <span>
+                      {isLocked
+                        ? 'Jurnal telah disetujui pembimbing dan tidak dapat diubah lagi.'
+                        : item.status === 'revisi'
+                          ? 'Jurnal memerlukan revisi. Silakan perbarui melalui tombol Ubah Jurnal.'
+                          : 'Jurnal sedang menunggu pemeriksaan pembimbing.'}
+                    </span>
+                    <span>ID Jurnal: #{item.id}</span>
+                  </div>
 
                   {item.catatan_pembimbing && (
                     <div className="rounded-lg border border-amber-200/90 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-900">
