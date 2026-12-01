@@ -5,6 +5,15 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isAdminAuthenticated } from '@/lib/session';
 import SiswaManager from './SiswaManager';
 
+interface SiswaRow {
+  id: number;
+  nama: string;
+  kelas: string;
+  tempat_pkl: string;
+  pembimbing: string;
+  kode: string;
+}
+
 async function AdminSiswaContent() {
   const authed = await isAdminAuthenticated();
   if (!authed) {
@@ -22,12 +31,15 @@ async function AdminSiswaContent() {
 
   const countMap = new Map<number, number>();
   for (const j of jurnalRows ?? []) {
-    countMap.set(j.siswa_id, (countMap.get(j.siswa_id) ?? 0) + 1);
+    const sid = Number(j.siswa_id);
+    if (!Number.isNaN(sid)) {
+      countMap.set(sid, (countMap.get(sid) ?? 0) + 1);
+    }
   }
 
-  const listSiswa = (siswaRows ?? []).map((s) => ({
+  const listSiswa = ((siswaRows ?? []) as SiswaRow[]).map((s) => ({
     ...s,
-    jumlah_jurnal: countMap.get(s.id) ?? 0,
+    jumlah_jurnal: countMap.get(Number(s.id)) ?? 0,
   }));
 
   return <SiswaManager initialSiswa={listSiswa} />;
@@ -40,14 +52,21 @@ export default function AdminSiswaPage() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link href="/admin" className="text-xs font-medium text-slate-600 hover:underline">
-              ← Kembali ke Dasbor Admin
+              &larr; Kembali ke Dasbor Admin
             </Link>
             <h1 className="mt-2 text-2xl font-bold text-slate-900">Kelola Data Siswa PKL</h1>
             <p className="mt-1 text-sm text-slate-600">
-              Tambah peserta PKL dengan kode akses otomatis atau hapus siswa yang belum memiliki
+              Rekap peserta PKL terdaftar, kode akses, dan penghapusan siswa yang belum memiliki
               jurnal.
             </p>
           </div>
+
+          <Link
+            href="/admin/siswa/baru"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition"
+          >
+            <span>+ Tambah Siswa</span>
+          </Link>
         </div>
 
         <Suspense
