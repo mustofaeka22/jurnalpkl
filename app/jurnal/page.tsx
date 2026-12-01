@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSiswaSessionId } from '@/lib/session';
 import { logoutMuridAction } from '@/app/actions/murid';
+import Navbar from '@/components/Navbar';
 
 interface JurnalRow {
   id: number;
@@ -192,6 +193,8 @@ async function JurnalContent() {
 
 export default function JurnalPage() {
   return (
+    <>
+    <Navbar />
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <Suspense
         fallback={
@@ -203,5 +206,6 @@ export default function JurnalPage() {
         <JurnalContent />
       </Suspense>
     </main>
+    </>
   );
 }

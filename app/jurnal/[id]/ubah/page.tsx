@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSiswaSessionId } from '@/lib/session';
 import JurnalForm from '@/app/jurnal/JurnalForm';
+import Navbar from '@/components/Navbar';
 
 async function UbahJurnalContent({
   params,
@@ -78,6 +79,8 @@ export default function UbahJurnalPage({
   params: Promise<{ id: string }>;
 }) {
   return (
+    <>
+    <Navbar />
     <main className="min-h-screen bg-slate-50 py-10 px-4">
       <div className="max-w-2xl mx-auto">
         <Suspense
@@ -91,5 +94,6 @@ export default function UbahJurnalPage({
         </Suspense>
       </div>
     </main>
+    </>
   );
 }

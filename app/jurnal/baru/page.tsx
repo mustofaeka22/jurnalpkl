@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSiswaSessionId } from '@/lib/session';
 import JurnalForm from '@/app/jurnal/JurnalForm';
+import Navbar from '@/components/Navbar';
 
 function getDateBounds(): { minDate: string; maxDate: string } {
   const now = new Date();
@@ -46,6 +47,8 @@ async function TambahJurnalContent() {
 
 export default function TambahJurnalPage() {
   return (
+    <>
+    <Navbar />
     <main className="min-h-screen bg-slate-50 py-10 px-4">
       <div className="max-w-2xl mx-auto">
         <Suspense
@@ -59,5 +62,6 @@ export default function TambahJurnalPage() {
         </Suspense>
       </div>
     </main>
+    </>
   );
 }
