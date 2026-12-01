@@ -75,6 +75,10 @@ async function AdminDashboardContent({
     };
   });
 
+  const totalJamSemua = semuaJurnal.reduce((sum, j) => sum + j.durasi_jam, 0);
+  const totalDiajukan = semuaJurnal.filter((j) => j.status === 'diajukan').length;
+  const totalDisetujui = semuaJurnal.filter((j) => j.status === 'disetujui').length;
+
   const jurnalTersaring = semuaJurnal
     .filter((j) => (statusFilter === 'semua' ? true : j.status === statusFilter))
     .filter((j) => (siswaFilterId ? j.siswa_id === siswaFilterId : true))
@@ -88,6 +92,8 @@ async function AdminDashboardContent({
       };
     });
 
+  const siswaTerpilih = siswaFilterId ? siswaMap.get(siswaFilterId) : null;
+
   return (
     <>
       <header className="bg-white border-b border-slate-200">
@@ -97,7 +103,13 @@ async function AdminDashboardContent({
             <h1 className="text-xl font-bold text-slate-900">Rekap & Verifikasi Jurnal PKL</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/admin/siswa/baru"
+              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 transition"
+            >
+              + Tambah Siswa
+            </Link>
             <Link
               href="/admin/siswa"
               className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition"
@@ -117,9 +129,41 @@ async function AdminDashboardContent({
       </header>
 
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-8">
+        {/* Bagian baru: Kartu ringkasan keseluruhan */}
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <p className="text-xs font-medium text-slate-500">Peserta PKL</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900">{siswaList.length}</p>
+            <p className="mt-1 text-[11px] text-slate-500">Siswa terdaftar aktif</p>
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <p className="text-xs font-medium text-slate-500">Total Jurnal Masuk</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900">{semuaJurnal.length}</p>
+            <p className="mt-1 text-[11px] text-slate-500">{totalDiajukan} menunggu verifikasi</p>
+          </div>
+
+          <div className="bg-white rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4">
+            <p className="text-xs font-medium text-emerald-700">Jurnal Disetujui</p>
+            <p className="mt-1.5 text-2xl font-bold text-emerald-700">{totalDisetujui}</p>
+            <p className="mt-1 text-[11px] text-emerald-700/80">Sudah terverifikasi</p>
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <p className="text-xs font-medium text-slate-500">Akumulasi Jam</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900">{totalJamSemua} jam</p>
+            <p className="mt-1 text-[11px] text-slate-500">Seluruh catatan siswa</p>
+          </div>
+        </section>
+
         <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900">Rekap Per Siswa</h2>
+          <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Rekap Per Siswa</h2>
+              <p className="text-xs text-slate-500">
+                Klik nama siswa untuk memfilter riwayat jurnal pada bagian verifikasi di bawah.
+              </p>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -134,20 +178,30 @@ async function AdminDashboardContent({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {rekapPerSiswa.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-6 font-medium text-slate-900">{row.nama}</td>
-                    <td className="py-3 px-4 text-slate-600">{row.kelas}</td>
-                    <td className="py-3 px-4 text-slate-600">{row.tempat_pkl}</td>
-                    <td className="py-3 px-4 text-right text-slate-900">{row.jumlahJurnal}</td>
-                    <td className="py-3 px-4 text-right text-emerald-700 font-medium">
-                      {row.jumlahDisetujui}
-                    </td>
-                    <td className="py-3 px-6 text-right font-semibold text-slate-900">
-                      {row.totalJam} jam
-                    </td>
-                  </tr>
-                ))}
+                {rekapPerSiswa.map((row) => {
+                  const hrefFilter =
+                    statusFilter !== 'semua'
+                      ? `/admin?siswa=${row.id}&status=${statusFilter}`
+                      : `/admin?siswa=${row.id}`;
+                  return (
+                    <tr key={row.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-6 font-medium text-slate-900">
+                        <Link href={hrefFilter} className="hover:text-blue-600 hover:underline">
+                          {row.nama}
+                        </Link>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600">{row.kelas}</td>
+                      <td className="py-3 px-4 text-slate-600">{row.tempat_pkl}</td>
+                      <td className="py-3 px-4 text-right text-slate-900">{row.jumlahJurnal}</td>
+                      <td className="py-3 px-4 text-right text-emerald-700 font-medium">
+                        {row.jumlahDisetujui}
+                      </td>
+                      <td className="py-3 px-6 text-right font-semibold text-slate-900">
+                        {row.totalJam} jam
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -209,14 +263,30 @@ async function AdminDashboardContent({
               )}
             </form>
 
-            <p className="text-xs text-slate-500">
-              Menampilkan <strong>{jurnalTersaring.length}</strong> jurnal
-            </p>
+            <div className="text-xs text-slate-500 text-right">
+              <p>
+                Menampilkan <strong>{jurnalTersaring.length}</strong> jurnal
+              </p>
+              {(statusFilter !== 'semua' || siswaTerpilih) && (
+                <p className="mt-0.5 text-slate-600">
+                  Filter: {statusFilter !== 'semua' ? `Status ${statusFilter}` : 'Semua status'}
+                  {siswaTerpilih ? ` • ${siswaTerpilih.nama}` : ''}
+                </p>
+              )}
+            </div>
           </div>
 
           {jurnalTersaring.length === 0 ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-              Tidak ada jurnal yang cocok dengan filter yang dipilih.
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500 space-y-2">
+              <p>Tidak ada jurnal yang cocok dengan filter yang dipilih.</p>
+              {(statusFilter !== 'semua' || siswaFilterId) && (
+                <Link
+                  href="/admin"
+                  className="inline-block text-xs font-medium text-slate-800 underline"
+                >
+                  Tampilkan semua jurnal
+                </Link>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
