@@ -31,7 +31,9 @@ export interface MasukMuridState {
   ok?: boolean;
   message?: string;
   error?: string;
+  kode?: string;
   values?: {
+    kode?: string;
     nis?: string;
     email?: string;
     identifier?: string;
@@ -102,16 +104,40 @@ export async function loginMuridAction(
   _prevState: MasukMuridState,
   formData: FormData
 ): Promise<MasukMuridState> {
+  const kode = String(formData.get('kode') ?? '').trim().toUpperCase();
   const nis = String(formData.get('nis') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
-  const identifier = String(formData.get('identifier') ?? nis ?? email).trim();
+  const identifier = String(formData.get('identifier') ?? kode ?? nis ?? email).trim();
   const password = String(formData.get('password') ?? '').trim();
 
-  const values = { nis, email, identifier };
+  const values = { kode, nis, email, identifier };
+
+  if (kode) {
+    if (kode.length < 6 || kode.length > 12) {
+      const msg = 'Kode siswa harus terdiri dari 6–12 karakter.';
+      return { ok: false, message: msg, error: msg, kode, values };
+    }
+
+    const supabase = getSupabaseAdmin();
+    const { data: siswa, error } = await supabase
+      .from('siswa')
+      .select('*')
+      .eq('kode', kode)
+      .maybeSingle();
+
+    if (error || !siswa) {
+      const msg = 'Kode siswa tidak ditemukan. Periksa kembali kode yang diberikan pembimbing.';
+      return { ok: false, message: msg, error: msg, kode, values };
+    }
+
+    await setSiswaSession(siswa.id);
+    revalidatePath('/jurnal');
+    redirect('/jurnal');
+  }
 
   if (!identifier) {
-    const msg = 'NIS atau email wajib diisi.';
-    return { ok: false, message: msg, error: msg, values };
+    const msg = 'Kode siswa wajib diisi.';
+    return { ok: false, message: msg, error: msg, kode, values };
   }
 
   const supabase = getSupabaseAdmin();
@@ -122,19 +148,19 @@ export async function loginMuridAction(
   } else if (email) {
     query = query.eq('email', email);
   } else {
-    query = query.or(`nis.eq.${identifier},email.eq.${identifier}`);
+    query = query.or(`kode.eq.${identifier.toUpperCase()},nis.eq.${identifier},email.eq.${identifier}`);
   }
 
   const { data: siswa, error } = await query.maybeSingle();
 
   if (error || !siswa) {
     const msg = 'Akun peserta PKL tidak ditemukan. Periksa kembali data masuk Anda.';
-    return { ok: false, message: msg, error: msg, values };
+    return { ok: false, message: msg, error: msg, kode, values };
   }
 
   if (password && 'password' in siswa && siswa.password && String(siswa.password) !== password) {
     const msg = 'Kata sandi tidak sesuai.';
-    return { ok: false, message: msg, error: msg, values };
+    return { ok: false, message: msg, error: msg, kode, values };
   }
 
   await setSiswaSession(siswa.id);
