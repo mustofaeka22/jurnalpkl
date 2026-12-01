@@ -1,7 +1,12 @@
 'use client';
 
 import { useActionState } from 'react';
-import { ubahJurnalAction, type JurnalFormState } from '@/app/actions/murid';
+import Link from 'next/link';
+import {
+  createJurnalAction,
+  ubahJurnalAction,
+  type JurnalFormState,
+} from '../actions/murid';
 
 interface JurnalFormProps {
   mode?: 'create' | 'edit';
@@ -48,7 +53,7 @@ export default function JurnalForm({
     action ??
     (mode === 'edit' && typeof jurnalId === 'number'
       ? ubahJurnalAction.bind(null, jurnalId)
-      : async () => ({ message: 'Aksi form belum dikonfigurasi.' }));
+      : createJurnalAction);
 
   const resolvedSubmitLabel =
     submitLabel ?? (mode === 'edit' ? 'Simpan Perubahan' : 'Kirim Jurnal');
@@ -100,20 +105,19 @@ export default function JurnalForm({
 
         <div>
           <label htmlFor="durasi_jam" className="block text-sm font-medium text-slate-700 mb-1.5">
-            Durasi Jam (1–10)
+            Durasi Jam
           </label>
           <input
             id="durasi_jam"
             name="durasi_jam"
             type="number"
             min={1}
-            max={10}
-            step={1}
+            max={12}
             required
             defaultValue={values.durasi_jam}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
           />
-          <p className="mt-1 text-xs text-slate-500">Bilangan bulat antara 1 sampai 10 jam.</p>
+          <p className="mt-1 text-xs text-slate-500">Angka bulat 1 sampai 12 jam.</p>
           {state.errors?.durasi_jam && (
             <p className="mt-1 text-xs font-medium text-red-600">{state.errors.durasi_jam}</p>
           )}
@@ -122,20 +126,17 @@ export default function JurnalForm({
 
       <div>
         <label htmlFor="kompetensi" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Kompetensi
+          Kompetensi / Bidang Kegiatan
         </label>
         <input
           id="kompetensi"
           name="kompetensi"
           type="text"
           required
-          minLength={3}
-          maxLength={60}
+          placeholder="Contoh: Pengembangan Antarmuka / Perancangan Basis Data"
           defaultValue={values.kompetensi}
-          placeholder="Contoh: Pengembangan Antarmuka"
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
         />
-        <p className="mt-1 text-xs text-slate-500">3–60 huruf.</p>
         {state.errors?.kompetensi && (
           <p className="mt-1 text-xs font-medium text-red-600">{state.errors.kompetensi}</p>
         )}
@@ -143,32 +144,37 @@ export default function JurnalForm({
 
       <div>
         <label htmlFor="kegiatan" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Uraian Kegiatan
+          Uraian Kegiatan Harian
         </label>
         <textarea
           id="kegiatan"
           name="kegiatan"
-          rows={5}
+          rows={4}
           required
-          minLength={30}
-          maxLength={500}
+          placeholder="Tuliskan aktivitas PKL yang dikerjakan hari ini (minimal 10 karakter)..."
           defaultValue={values.kegiatan}
-          placeholder="Tuliskan kegiatan PKL yang Anda kerjakan hari ini (30–500 huruf)..."
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
         />
-        <p className="mt-1 text-xs text-slate-500">30–500 huruf.</p>
         {state.errors?.kegiatan && (
           <p className="mt-1 text-xs font-medium text-red-600">{state.errors.kegiatan}</p>
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 transition cursor-pointer"
-      >
-        {isPending ? resolvedPendingLabel : resolvedSubmitLabel}
-      </button>
+      <div className="flex items-center justify-end gap-3 pt-2">
+        <Link
+          href="/jurnal"
+          className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+        >
+          Batal
+        </Link>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 transition cursor-pointer"
+        >
+          {isPending ? resolvedPendingLabel : resolvedSubmitLabel}
+        </button>
+      </div>
     </form>
   );
 }
